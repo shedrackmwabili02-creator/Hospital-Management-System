@@ -49,6 +49,45 @@ class PatientBST:
             return self._search_recursive(current.left, patient_id)
         return self._search_recursive(current.right, patient_id)
     
+class PatientQueue:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.queue = [None] * capacity
+        self.front = -1
+        self.rear = -1
+
+    # Add a patient to the waiting list (Enqueue)
+    def enqueue(self, patient):
+        # Check if the circular queue is full (Overflow)
+        if ((self.rear + 1) % self.capacity == self.front):
+            print("Error: The waiting room is at full capacity!")
+            return False
+        
+        if (self.front == -1): # First patient arriving
+            self.front = 0
+            self.rear = 0
+        else:
+            self.rear = (self.rear + 1) % self.capacity
+            
+        self.queue[self.rear] = patient
+        print(f"Success: {patient.name} is now in the waiting list.")
+        return True
+
+    # Remove a patient to see the doctor (Dequeue)
+    def dequeue(self):
+        # Check if the queue is empty (Underflow)
+        if (self.front == -1):
+            print("Error: No patients are currently waiting.")
+            return None
+        
+        patient = self.queue[self.front]
+        if (self.front == self.rear): # Only one patient was in the queue
+            self.front = -1
+            self.rear = -1
+        else:
+            self.front = (self.front + 1) % self.capacity
+        return patient
+    
     # Create the system
 hms = PatientBST()
 
@@ -65,3 +104,32 @@ print(f"Search Result: {found}")
 not_found = hms.search(999)
 if not_found is None:
     print("Test Passed: System correctly handled non-existent patient ID 999.")
+
+# Initialize a small queue (capacity of 3) to easily test overflow
+waiting_room = PatientQueue(3)
+
+print("--- STARTING QUEUE TESTS ---")
+
+# TEST 1: Valid Enqueue (Normal Input)
+p1 = Patient(101, "Shedrack", "Flu")
+p2 = Patient(102, "Osteen", "Cold")
+waiting_room.enqueue(p1)
+waiting_room.enqueue(p2)
+
+# TEST 2: Invalid Input - Overflow (Wait-room Full)
+p3 = Patient(103, "Brown", "Fever")
+p4 = Patient(104, "George", "Injury")
+waiting_room.enqueue(p3) # Should succeed
+waiting_room.enqueue(p4) # Should fail/trigger error message [1]
+
+# TEST 3: Valid Dequeue
+seen = waiting_room.dequeue()
+print(f"Doctor is seeing: {seen.name}")
+
+# TEST 4: Circular Logic Verification
+# Now that 1 spot is free, let's see if we can add George again
+waiting_room.enqueue(p4) # Should now succeed due to circular reuse [2]
+
+# TEST 5: Invalid Input - Underflow
+empty_test = PatientQueue(2)
+empty_test.dequeue() # Should trigger "No patients waiting" message [1]
