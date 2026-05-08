@@ -1,9 +1,21 @@
-# 1. Class to represent the data (Records)
+# UPDATE: Update the Patient class to include a history stack
 class Patient:
     def __init__(self, patient_id, name, ailment):
         self.patient_id = patient_id
         self.name = name
         self.ailment = ailment
+        self.history = []  # Using a Python list as a Stack (LIFO) [1]
+
+    def add_visit_note(self, note):
+        # "Push" the latest note onto the stack
+        self.history.append(note)
+        print(f"Added history for {self.name}: {note}")
+
+    def get_latest_note(self):
+        # "Pop" the latest note (Invalid input check: empty stack) [2]
+        if not self.history:
+            return "No medical history found."
+        return self.history.pop()
 
     def __str__(self):
         return f"ID: {self.patient_id} | Name: {self.name} | Ailment: {self.ailment}"
@@ -133,3 +145,15 @@ waiting_room.enqueue(p4) # Should now succeed due to circular reuse [2]
 # TEST 5: Invalid Input - Underflow
 empty_test = PatientQueue(2)
 empty_test.dequeue() # Should trigger "No patients waiting" message [1]
+
+print("\n--- STARTING STACK TESTS (Medical History) ---")
+# TEST 1: Valid Input (Adding and retrieving history)
+p1 = Patient(101, "Cynthia", "Flu")
+p1.add_visit_note("2026-05-01: Prescribed Paracetamol")
+p1.add_visit_note("2026-05-08: Patient recovered")
+
+print(f"Latest record: {p1.get_latest_note()}") # Should show the May 8th note
+
+# TEST 2: Invalid/Empty Input (Underflow)
+pnew = Patient(105, "New Patient", "None")
+print(f"History Check: {pnew.get_latest_note()}") # Should show 'No medical history found'
